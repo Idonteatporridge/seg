@@ -1,0 +1,13 @@
+experimentName: yolo_tuning_1015
+searchSpaceFile: search_space.json
+trialCommand: cmd.exe /c "set PYTHONIOENCODING=utf-8 && D:\Miniconda3\envs\yolov8seg\python.exe train_yolo_gpu_4g.py"
+trialCodeDirectory: D:/桌面/unet/yoloseg
+trialConcurrency: 1
+maxExperimentDuration: 2h
+maxTrialNumber: 20
+tuner:
+  name: TPE
+  classArgs:
+    optimize_mode: maximize
+trainingService:
+  platform: local

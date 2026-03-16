@@ -1,0 +1,58 @@
+# 权重文件
+*.pth
+*.pt
+*.weights
+
+# 数据集
+unet/data/
+unet/checkpoints/
+unet/unet_predictions/
+yoloseg/datasets/
+yoloseg/yolo_data/
+yoloseg/runs/
+*.jpg
+*.png
+*.json
+*.npy
+*.txt
+
+# 训练输出
+runs/
+checkpoints/
+outputs/
+logs/
+yoloseg/predictions/
+yoloseg/predictions_*
+
+# Kaggle 密钥
+scripts/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+env/
+*.egg-info/
+dist/
+build/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+*.ipynb
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# 其他
+.DS_Store
+Thumbs.db
+*.lock
+*.log
+wandb/
+mlruns/

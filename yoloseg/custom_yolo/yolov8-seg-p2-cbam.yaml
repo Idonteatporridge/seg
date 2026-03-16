@@ -1,0 +1,52 @@
+# Ultralytics YOLOv8-seg instance segmentation model
+# Parameters
+nc: 80  # number of classes
+depth_multiple: 0.67  # model depth multiple (matches YOLOv8m)
+width_multiple: 0.75  # layer channel multiple (matches YOLOv8m)
+
+# YOLOv8.0n backbone
+backbone:
+  # [from, repeats, module, args]
+  - [-1, 1, Conv, [64, 3, 2]]  # 0-P1/2
+  - [-1, 1, Conv, [128, 3, 2]]  # 1-P2/4
+  - [-1, 3, C2f, [128, True]]   # 2-P2/4 (Low level features)
+  - [-1, 1, Conv, [256, 3, 2]]  # 3-P3/8
+  - [-1, 6, C2f, [256, True]]
+  - [-1, 1, CBAM, [7]]          # 5-P3/8-CBAM
+  - [-1, 1, Conv, [512, 3, 2]]  # 6-P4/16
+  - [-1, 6, C2f, [512, True]]
+  - [-1, 1, CBAM, [7]]          # 8-P4/16-CBAM
+  - [-1, 1, Conv, [1024, 3, 2]] # 9-P5/32
+  - [-1, 3, C2f, [1024, True]]
+  - [-1, 1, CBAM, [7]]          # 11-P5/32-CBAM
+  - [-1, 1, SPPF, [1024, 5]]    # 12
+
+# YOLOv8.0n head
+head:
+  # Top-Down Path
+  - [-1, 1, nn.Upsample, [None, 2, 'nearest']] # 13
+  - [[-1, 8], 1, Concat, [1]]  # 14 cat P4 (idx 8 is P4-CBAM)
+  - [-1, 3, C2f, [512]]        # 15 (P4-TD)
+
+  - [-1, 1, nn.Upsample, [None, 2, 'nearest']] # 16
+  - [[-1, 5], 1, Concat, [1]]  # 17 cat P3 (idx 5 is P3-CBAM)
+  - [-1, 3, C2f, [256]]        # 18 (P3-TD)
+
+  - [-1, 1, nn.Upsample, [None, 2, 'nearest']] # 19 (Added P2 path)
+  - [[-1, 2], 1, Concat, [1]]  # 20 cat P2 (idx 2 is P2-C2f)
+  - [-1, 3, C2f, [128]]        # 21 (P2-TD) -> Head Output 1 (High Res Stride 4)
+
+  # Bottom-Up Path
+  - [-1, 1, Conv, [128, 3, 2]] # 22 Stride 2
+  - [[-1, 18], 1, Concat, [1]] # 23 Cat P3-TD
+  - [-1, 3, C2f, [256]]        # 24 (P3-Final) -> Head Output 2
+
+  - [-1, 1, Conv, [256, 3, 2]] # 25 Stride 2
+  - [[-1, 15], 1, Concat, [1]] # 26 Cat P4-TD
+  - [-1, 3, C2f, [512]]        # 27 (P4-Final) -> Head Output 3
+
+  - [-1, 1, Conv, [512, 3, 2]] # 28 Stride 2
+  - [[-1, 12], 1, Concat, [1]] # 29 Cat P5 (idx 12 is SPPF)
+  - [-1, 3, C2f, [1024]]       # 30 (P5-Final) -> Head Output 4
+
+  - [[21, 24, 27, 30], 1, Segment, [nc, 32, 256]] # 4 Heads (P2, P3, P4, P5)

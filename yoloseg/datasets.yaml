@@ -1,0 +1,5 @@
+path: D:/桌面/unet/yoloseg/yolo_data/data1121/traindata/
+train: images/train
+val: images/val
+nc: 2
+names: ['tantou', 'danguan']
